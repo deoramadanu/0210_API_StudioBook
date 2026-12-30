@@ -2,7 +2,21 @@ const express = require("express");
 const { v4: uuidv4 } = require("uuid");
 const pool = require("../config/db");
 const { authenticateToken, requireAdmin } = require("../middleware/auth");
-const { purgeExpiredBookings } = require("../utils/autoPurge");
+const { isBookingExpired, purgeExpiredBookings } = require("../utils/autoPurge");
+
+function isSlotStartPassed(bookingDate, timeSlot, nowMs = Date.now()) {
+  if (isBookingExpired(bookingDate, timeSlot, nowMs)) return true;
+  if (!bookingDate || !timeSlot) return false;
+  const dateParts = String(bookingDate).slice(0, 10).split("-").map(Number);
+  if (dateParts.length !== 3 || dateParts.some(Number.isNaN)) return false;
+  const startRaw = String(timeSlot).split("-")[0].trim();
+  const timeParts = startRaw.split(":").map(Number);
+  if (timeParts.length !== 2 || timeParts.some(Number.isNaN)) return false;
+  const [year, month, day] = dateParts;
+  const [hour, minute] = timeParts;
+  const startDate = new Date(year, month - 1, day, hour, minute, 0, 0);
+  return nowMs > startDate.getTime();
+}
 
 const router = express.Router();
 
@@ -82,6 +96,11 @@ router.post("/", authenticateToken, async (req, res) => {
     }
     if (!transferConfirmed) {
       return res.status(400).json({ message: "Konfirmasi transfer non-refundable wajib dicentang." });
+    }
+    if (isSlotStartPassed(date, timeSlot)) {
+      return res.status(400).json({
+        message: "Tanggal atau jam slot sudah lewat! Pilih jadwal yang akan datang."
+      });
     }
 
     // Cek studio
