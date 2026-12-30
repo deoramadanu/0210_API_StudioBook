@@ -70,6 +70,9 @@ router.post("/", authenticateToken, async (req, res) => {
     if (!Number.isFinite(memberCount) || memberCount < 1) {
       return res.status(400).json({ message: "Jumlah personel minimal 1 orang." });
     }
+    if (contactPhone && !/^\d{9,15}$/.test(contactPhone)) {
+      return res.status(400).json({ message: "Nomor kontak wajib berupa angka (9-15 digit)." });
+    }
 
     const id = uuidv4();
     await pool.query(
@@ -104,6 +107,9 @@ router.put("/:id", authenticateToken, async (req, res) => {
 
     if (!bandName || !genre || memberCount < 1) {
       return res.status(400).json({ message: "Data profil band tidak valid." });
+    }
+    if (contactPhone && !/^\d{9,15}$/.test(contactPhone)) {
+      return res.status(400).json({ message: "Nomor kontak wajib berupa angka (9-15 digit)." });
     }
 
     await pool.query(
