@@ -51,7 +51,7 @@ Seluruh struktur tabel didefinisikan di [`sql/schema.sql`](sql/schema.sql) sesua
    npm start
    ```
 7. Uji koneksi database melalui browser di `http://localhost:3000/api/health` (harus mengembalikan `"status": "ok"` dan `"database": "connected"`).
-   - **Base URL untuk Android Emulator:** `http://10.0.2.2:3000/api/`
+   - **Koneksi dari Android Emulator (bebas Firewall):** jalankan `adb reverse tcp:3000 tcp:3000`, lalu gunakan `http://127.0.0.1:3000/api/` di `RetrofitClient.kt`.
 8. *(Opsional)* Jalankan uji otomatis end-to-end 17 skenario API (di tab terminal baru saat server aktif):
    ```powershell
    npm test
@@ -118,4 +118,7 @@ Seluruh struktur tabel didefinisikan di [`sql/schema.sql`](sql/schema.sql) sesua
 - **Implementasi Seluruh Endpoint REST API** (`84a099e`, `69c3e84`, `7b02c4f`, `f4d79a4`, `56cdeb2`, `700934a`, `a4c2839`): Pembangunan endpoint Auth (Register, Login, Refresh Rotation, Logout, `/users/me`), CRUDS Studios, CRUDS Equipment, CRUDS Bookings (anti-bentrok 409, non-refundable, ACC Admin, Auto-Purge), CRUDS Bands, entry point Express (`src/index.js`) dengan `/api/health`, serta dokumentasi `README.md`.
 
 ### Minggu 5 (27 Desember 2026) - Pengujian Otomatis End-to-End API
-- **Suite Uji Otomatis End-to-End 17 Skenario** (`0fbe724`, `ffed59b`): Penambahan `scripts/test-api.js` dan skrip `npm test` untuk memverifikasi secara otomatis koneksi MySQL `/api/health`, Register `USER`, Login `ADMIN`, rotasi Refresh Token, verifikasi Bearer JWT `/users/me`, CRUDS penuh Studios/Equipment/Bands/Bookings, proteksi anti-bentrok `409 Conflict`, proteksi otorisasi Admin `403 Forbidden`, serta pencabutan token setelah Logout (`401`).
+- **Suite Uji Otomatis End-to-End 17 Skenario** (`0fbe724`, `ffed59b`, `897c2ae`): Penambahan `scripts/test-api.js` dan skrip `npm test` untuk memverifikasi secara otomatis koneksi MySQL `/api/health`, Register `USER`, Login `ADMIN`, rotasi Refresh Token, verifikasi Bearer JWT `/users/me`, CRUDS penuh Studios/Equipment/Bands/Bookings, proteksi anti-bentrok `409 Conflict`, proteksi otorisasi Admin `403 Forbidden`, serta pencabutan token setelah Logout (`401`).
+
+### Minggu 6 (30 Desember 2026) - Hardening Validasi Server & Verifikasi Live Emulator
+- **Validasi Ketat Nomor Kontak & Tanggal/Slot Lewat** (`7760e11`, `fc812bd`): Penambahan validasi regex 9-15 digit angka untuk `contactPhone` pada endpoint `/api/bands` serta penolakan otomatis (`HTTP 400`) pada `POST /api/bookings` jika tanggal atau jam slot sudah lewat. Teruji live end-to-end dengan aplikasi Android `0210_StudioBook` di emulator `HP NENEKKU API 37.2` dan lulus 17/17 tes otomatis `npm test`.
